@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>আমার ফটো কার্ড</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Serif+Bengali:wght@700;900&family=Anek+Bangla:wght@600;800&display=swap">
+<style>
+:root{--bg:#eceff3;--panel:#fff;--ink:#14213d;--mute:#5b6577;--line:#d5dae2;--acc:#c8102e;--on:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141c;--panel:#1a2030;--ink:#eef1f7;--mute:#9aa4b8;--line:#2c3550;--acc:#ff4d63;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141c;--panel:#1a2030;--ink:#eef1f7;--mute:#9aa4b8;--line:#2c3550;--acc:#ff4d63;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.wrap{grid-template-columns:1fr}.stage{order:-1;position:static!important}}
+h1{font-size:1.5rem;margin:0 0 14px;font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:.88rem;color:var(--mute);font-weight:600}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input[type=text],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+textarea{min-height:92px;resize:vertical;font-size:1.05rem}
+input[type=file]{font-size:.85rem;color:var(--mute);max-width:100%}
+input[type=color]{width:100%;height:38px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:2px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.go{background:var(--acc);color:var(--on);border:0;border-radius:8px;padding:12px 16px;font-weight:700;font-size:1.05rem;cursor:pointer}
+.go:active{transform:translateY(1px)}
+.stage{position:sticky;top:16px;display:grid;gap:10px;justify-items:center}
+canvas{max-width:100%;max-height:80vh;width:auto;height:auto;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.18);background:#888}
+#msg{min-height:1.4em;font-size:.9rem;color:var(--mute);text-align:center}
+#fallback{display:none;max-width:100%;border-radius:6px}
+.hint{font-size:.8rem;color:var(--mute);margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>আমার ফটো কার্ড</h1>
+    <div class="panel">
+      <label>শিরোনাম
+        <textarea id="head" placeholder="এখানে নিউজের শিরোনাম লিখুন বা পেস্ট করুন"></textarea>
+      </label>
+      <label>ছবি (সিলেক্ট করুন, পেস্ট করুন বা কার্ডের ওপর ড্রপ করুন)
+        <input type="file" id="imgf" accept="image/*">
+      </label>
+      <div class="row">
+        <label>ট্যাগ <input type="text" id="tag" value="ব্রেকিং"></label>
+        <label>ব্র্যান্ডের নাম <input type="text" id="brand" value="আমার নিউজ"></label>
+      </div>
+      <div class="row">
+        <label>তারিখ <input type="text" id="date"></label>
+        <label>লোগো (ঐচ্ছিক) <input type="file" id="logof" accept="image/*"></label>
+      </div>
+      <div class="row">
+        <label>টেমপ্লেট
+          <select id="tpl"><option value="band">নিচে ব্যান্ড</option><option value="over">ছবির ওপর লেখা</option><option value="card">সাদা কার্ড</option></select>
+        </label>
+        <label>সাইজ
+          <select id="ratio"><option value="1:1">১:১ (পোস্ট)</option><option value="4:5">৪:৫ (ফিড)</option><option value="16:9">১৬:৯ (ল্যান্ডস্কেপ)</option></select>
+        </label>
+      </div>
+      <div class="row">
+        <label>ফন্ট
+          <select id="font">
+            <option value='"Hind Siliguri",sans-serif' data-w="700">হিন্দ সিলিগুড়ি</option>
+            <option value='"Noto Serif Bengali",serif' data-w="900">নোটো সেরিফ</option>
+            <option value='"Anek Bangla",sans-serif' data-w="800">অনেক বাংলা</option>
+          </select>
+        </label>
+        <label>অ্যাকসেন্ট রং <input type="color" id="accent" value="#c8102e"></label>
+      </div>
+      <label>লেখার আকার <input type="range" id="size" min="40" max="130" value="84"></label>
+      <label>ছবি জুম <input type="range" id="zoom" min="100" max="250" value="100"></label>
+      <div class="row">
+        <label>ডানে-বামে <input type="range" id="ox" min="0" max="100" value="50"></label>
+        <label>ওপর-নিচ <input type="range" id="oy" min="0" max="100" value="50"></label>
+      </div>
+      <button class="go" id="dl" type="button">PNG ডাউনলোড করুন</button>
+      <p class="hint">নিউজের লিংক থেকে শিরোনাম ও ছবি নিজে নিজে আসে না। সাইট থেকে শিরোনাম কপি করে পেস্ট করুন এবং ছবি সেভ করে আপলোড করুন।</p>
+    </div>
+  </div>
+  <div class="stage">
+    <canvas id="cv" width="1080" height="1080"></canvas>
+    <div id="msg"></div>
+    <img id="fallback" alt="তৈরি কার্ড">
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const RATIOS={'1:1':[1080,1080],'4:5':[1080,1350],'16:9':[1280,720]};
+const S={img:null,logo:null};
+$('date').value=new Date().toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'});
+
+// saved preferences
+const KEYS=['brand','tag','accent','tpl','ratio','font'];
+try{KEYS.forEach(k=>{const v=localStorage.getItem('pc_'+k);if(v!==null)$(k).value=v})}catch(e){}
+function savePrefs(){try{KEYS.forEach(k=>localStorage.setItem('pc_'+k,$(k).value))}catch(e){}}
+
+function wrap(text,maxW){
+  const words=text.split(/\s+/).filter(Boolean),lines=[];let cur='';
+  for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}
+  if(cur)lines.push(cur);return lines;
+}
+function fit(text,maxW,maxH,size,font,weight){
+  let s=size,lines=[];
+  for(;s>=26;s-=2){ctx.font=`${weight} ${s}px ${font}`;lines=wrap(text,maxW);if(lines.length*s*1.38<=maxH)break}
+  return{s,lines};
+}
+function cover(img,x,y,w,h){
+  const z=$('zoom').value/100,ox=$('ox').value/100,oy=$('oy').value/100;
+  const r=Math.max(w/img.width,h/img.height)*z,dw=img.width*r,dh=img.height*r;
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  ctx.drawImage(img,x+(w-dw)*ox,y+(h-dh)*oy,dw,dh);ctx.restore();
+}
+function placeholder(x,y,w,h){
+  const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#33415c');g.addColorStop(1,'#1b2438');
+  ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='600 40px "Hind Siliguri",sans-serif';ctx.textAlign='center';
+  ctx.fillText('এখানে ছবি বসবে',x+w/2,y+h/2-20);ctx.textAlign='left';
+}
+function photo(x,y,w,h){S.img?cover(S.img,x,y,w,h):placeholder(x,y,w,h)}
+function chip(x,y,text,acc){
+  if(!text)return;
+  ctx.font='700 32px "Hind Siliguri",sans-serif';
+  const w=ctx.measureText(text).width+44;
+  ctx.fillStyle=acc;ctx.beginPath();ctx.roundRect(x,y,w,58,6);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillText(text,x+22,y+9);
+}
+function logoChip(W,pad,y){
+  if(!S.logo)return;
+  const h=64,w=Math.min(240,S.logo.width*h/S.logo.height);
+  ctx.fillStyle='rgba(255,255,255,.94)';ctx.beginPath();ctx.roundRect(W-pad-w-24,y,w+24,h+24,8);ctx.fill();
+  ctx.drawImage(S.logo,W-pad-w-12,y+12,w,h);
+}
+function footer(W,y,pad,color,sub){
+  ctx.font='700 32px "Hind Siliguri",sans-serif';ctx.fillStyle=color;ctx.textAlign='left';
+  ctx.fillText($('brand').value,pad,y);
+  ctx.font='400 28px "Hind Siliguri",sans-serif';ctx.fillStyle=sub;ctx.textAlign='right';
+  ctx.fillText($('date').value,W-pad,y+2);ctx.textAlign='left';
+}
+function lines(ls,s,x,y,color){ctx.fillStyle=color;ls.forEach((l,i)=>ctx.fillText(l,x,y+i*s*1.38))}
+
+function draw(){
+  const [W,H]=RATIOS[$('ratio').value];cv.width=W;cv.height=H;
+  const tpl=$('tpl').value,acc=$('accent').value,font=$('font').value;
+  const fw=$('font').selectedOptions[0].dataset.w,size=+$('size').value*(W/1080);
+  const head=$('head').value.trim()||'এখানে নিউজের শিরোনাম লিখুন';
+  const pad=Math.round(W*.055),fy=H-pad*.55-36;
+  ctx.textBaseline='top';ctx.textAlign='left';
+
+  if(tpl==='band'){
+    const bh=Math.round(H*(W>H?.52:.4)),ih=H-bh;
+    photo(0,0,W,ih);
+    ctx.fillStyle='#10192b';ctx.fillRect(0,ih,W,bh);
+    ctx.fillStyle=acc;ctx.fillRect(0,ih,W,12);
+    const top=ih+12+pad*.6,maxH=fy-top-24;
+    const f=fit(head,W-pad*2,maxH,size,font,fw);
+    lines(f.lines,f.s,pad,top,'#fff');
+    footer(W,fy,pad,'#fff','rgba(255,255,255,.65)');
+    chip(pad,pad,$('tag').value,acc);logoChip(W,pad,pad-6);
+  }else if(tpl==='over'){
+    photo(0,0,W,H);
+    const g=ctx.createLinearGradient(0,H*.3,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.6,'rgba(0,0,0,.82)');g.addColorStop(1,'rgba(0,0,0,.95)');
+    ctx.fillStyle=g;ctx.fillRect(0,H*.3,W,H*.7);
+    const f=fit(head,W-pad*2,H*.46,size,font,fw),bottom=fy-28,y0=bottom-f.lines.length*f.s*1.38;
+    ctx.fillStyle=acc;ctx.fillRect(pad,y0-30,120,10);
+    lines(f.lines,f.s,pad,y0,'#fff');
+    footer(W,fy,pad,'#fff','rgba(255,255,255,.7)');
+    chip(pad,pad,$('tag').value,acc);logoChip(W,pad,pad-6);
+  }else{
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+    const ih=Math.round(H*(W>H?.5:.5)),iw=W-pad*2;
+    ctx.save();ctx.beginPath();ctx.roundRect(pad,pad,iw,ih,10);ctx.clip();photo(pad,pad,iw,ih);ctx.restore();
+    chip(pad*1.6,pad*1.6,$('tag').value,acc);logoChip(W,pad*1.6,pad*1.6-6);
+    const ty=pad+ih+pad*.7;
+    ctx.fillStyle=acc;ctx.fillRect(pad,ty,120,10);
+    const top=ty+34,f=fit(head,iw,fy-top-24,size,font,fw);
+    lines(f.lines,f.s,pad,top,'#14213d');
+    footer(W,fy,pad,'#14213d','#5b6577');
+  }
+}
+
+let t=0;
+function schedule(){cancelAnimationFrame(t);t=requestAnimationFrame(()=>{draw();savePrefs()})}
+document.querySelectorAll('input:not([type=file]),textarea,select').forEach(el=>el.addEventListener('input',schedule));
+
+function readImg(file,cb){
+  if(!file||!file.type.startsWith('image/'))return;
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{cb(im);schedule()};im.src=url;
+}
+$('imgf').addEventListener('change',e=>readImg(e.target.files[0],im=>S.img=im));
+$('logof').addEventListener('change',e=>readImg(e.target.files[0],im=>S.logo=im));
+document.addEventListener('paste',e=>{
+  const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));
+  if(it)readImg(it.getAsFile(),im=>S.img=im);
+});
+cv.addEventListener('dragover',e=>e.preventDefault());
+cv.addEventListener('drop',e=>{e.preventDefault();readImg(e.dataTransfer.files[0],im=>S.img=im)});
+
+const msg=t=>$('msg').textContent=t;
+$('dl').addEventListener('click',()=>{
+  draw();
+  cv.toBlob(async blob=>{
+    if(!blob){msg('কার্ড তৈরি করা যায়নি');return}
+    let d=null;
+    try{d=window.claude&&await window.claude.use('downloads')}catch(e){}
+    if(d){
+      try{await d.save({filename:'photocard.png',data:blob});msg('সেভ হয়েছে');return}
+      catch(e){if(e&&e.code==='declined'){msg('ডাউনলোড বাতিল করা হয়েছে');return}}
+    }
+    const fb=$('fallback');fb.src=cv.toDataURL('image/png');fb.style.display='block';
+    msg('নিচের ছবিটি চেপে ধরে (বা রাইট-ক্লিক করে) সেভ করুন');
+  },'image/png');
+});
+
+draw();
+const fl=['700 40px "Hind Siliguri"','600 40px "Hind Siliguri"','900 40px "Noto Serif Bengali"','800 40px "Anek Bangla"'];
+Promise.all(fl.map(f=>document.fonts.load(f,'অআকখ'))).then(draw).catch(()=>{});
+document.fonts.ready.then(draw);
+</script>
+</body>
+</html>
